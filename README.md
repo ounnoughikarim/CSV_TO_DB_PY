@@ -99,6 +99,7 @@ Create `mainConfig.json` from the template:
 - `files_dir`: Path to a file or folder containing multiple files (CSV or XLSX)
 - `table`: Table name (optional - uses filename if not specified for single file)
 - `delimiter`: CSV delimiter character (e.g., ";", ",", "\t")
+- `sheet`: *(optional, XLSX only)* Sheet to read. A string is a sheet name (`"2"` reads the sheet named 2), a number is a 1-based index (`2` reads the second sheet, like Excel). Defaults to the first sheet. Applies to every XLSX file found; if a workbook has no such sheet, the run aborts with a `ValueError`.
 - `datetime_detection_threshold`: *(optional)* Threshold for automatic datetime detection
   - Range: `0.0` to `1.0` (0% to 100%)
   - Default: `1.0` (100%, strict - only perfect matches)
@@ -128,6 +129,12 @@ uv run csv-to-db --config mainConfig.json
 With custom log level:
 ```bash
 uv run csv-to-db --config mainConfig.json --log-level info
+```
+
+Choose the XLSX sheet (overrides the config `sheet` key). `--sheet` takes a name, `--sheet-index` a 1-based index; both flags are mutually exclusive:
+```bash
+uv run csv-to-db --config mainConfig.json --sheet Feuil1
+uv run csv-to-db --config mainConfig.json --sheet-index 2
 ```
 
 ## Testing

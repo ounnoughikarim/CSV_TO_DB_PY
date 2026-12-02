@@ -28,9 +28,13 @@ def get_connector(db_config: dict) -> BaseDBConnector:
         raise ValueError("Base de données non supportée")
 
 
-def load_csv_to_db(config: dict, input_path: str | None = None) -> None:
+def load_csv_to_db(
+    config: dict, input_path: str | None = None, sheet: str | int | None = None
+) -> None:
     if input_path is None:
         input_path = config["files_dir"]
+    if sheet is None:
+        sheet = config.get("sheet")
 
     connector = get_connector(config["DATABASE_CONFIG"])
     connector.connect()
@@ -58,7 +62,9 @@ def load_csv_to_db(config: dict, input_path: str | None = None) -> None:
     isUniqueFile = len(files) == 1
     for file_path in files:
         print(f"Traitement du fichier : {file_path}")
-        df = get_dataframe_cleaned_new(file_path, delimiter=config.get("delimiter"))
+        df = get_dataframe_cleaned_new(
+            file_path, delimiter=config.get("delimiter"), sheet=sheet
+        )
 
         # Appliquer le filtre sur la colonne pour la valeur souhaitée
         filter_config = config.get("FILTER", {})

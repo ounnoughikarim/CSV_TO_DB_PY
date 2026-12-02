@@ -58,11 +58,17 @@ def normalize_column(name: str) -> str:
     return name
 
 
-def get_dataframe_cleaned_new(file_path, delimiter=None):
+def get_dataframe_cleaned_new(file_path, delimiter=None, sheet=None):
     # --- 1) Lecture du fichier selon l'extension ---
     if file_path.endswith(".xlsx"):
         print(f"Lecture Excel : {file_path}")
-        df = pl.read_excel(file_path)
+        # polars sheet_id is 1-based, like Excel
+        if isinstance(sheet, int):
+            df = pl.read_excel(file_path, sheet_id=sheet)
+        elif sheet:
+            df = pl.read_excel(file_path, sheet_name=sheet)
+        else:
+            df = pl.read_excel(file_path)
 
     elif file_path.endswith(".csv"):
         print(f"Lecture CSV : {file_path}")

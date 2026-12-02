@@ -18,6 +18,18 @@ def parse_args(argv) -> argparse.Namespace:
         default="info",
         choices=["debug", "info", "warning", "error"],
     )
+    sheet_group = parser.add_mutually_exclusive_group()
+    sheet_group.add_argument(
+        "--sheet",
+        default=None,
+        help="XLSX sheet name (overrides config 'sheet')",
+    )
+    sheet_group.add_argument(
+        "--sheet-index",
+        type=int,
+        default=None,
+        help="XLSX sheet 1-based index (overrides config 'sheet')",
+    )
     return parser.parse_args(argv)
 
 
@@ -25,7 +37,8 @@ def main(argv=None) -> None:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     set_logger(args.log_level)
     cfg = load_config(args.config)
-    load_csv_to_db(cfg, args.input_path)
+    sheet = args.sheet if args.sheet is not None else args.sheet_index
+    load_csv_to_db(cfg, args.input_path, sheet=sheet)
 
 
 if __name__ == "__main__":
