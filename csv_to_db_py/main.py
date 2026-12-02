@@ -14,6 +14,11 @@ def parse_args(argv) -> argparse.Namespace:
     parser.add_argument("input_path", nargs="?", default=None)
     parser.add_argument("--config", default="mainConfig.json")
     parser.add_argument(
+        "--table",
+        default=None,
+        help="Target table name (overrides config 'table')",
+    )
+    parser.add_argument(
         "--log-level",
         default="info",
         choices=["debug", "info", "warning", "error"],
@@ -65,7 +70,12 @@ def main(argv=None) -> None:
     else:
         sheet, sheets, all_sheets = None, args.sheets, args.all_sheets
     load_csv_to_db(
-        cfg, args.input_path, sheet=sheet, sheets=sheets, all_sheets=all_sheets
+        cfg,
+        args.input_path,
+        sheet=sheet,
+        sheets=sheets,
+        all_sheets=all_sheets,
+        table=args.table,
     )
 
 

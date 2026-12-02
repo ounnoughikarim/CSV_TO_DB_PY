@@ -9,6 +9,14 @@ def _cfg(**overrides):
     return cfg
 
 
+class FakeConnector:
+    def connect(self):
+        pass
+
+    def get_engine(self):
+        return None
+
+
 def _plan(monkeypatch, files, **kw):
     monkeypatch.setattr(
         core, "list_sheet_names", lambda p: ["Ventes 2024", "2025", "Notes"]
@@ -88,13 +96,6 @@ def test_load_csv_to_db_falls_back_to_config_sheets(monkeypatch, tmp_path):
     cfg = _cfg(sheets=["x"])
     captured = {}
 
-    class FakeConnector:
-        def connect(self):
-            pass
-
-        def get_engine(self):
-            return None
-
     def fake_plan(files, config, sheet, sheets, all_sheets):
         captured.update(sheet=sheet, sheets=sheets, all_sheets=all_sheets)
         raise RuntimeError("stop")
@@ -112,13 +113,6 @@ def test_load_csv_to_db_uses_argument_over_config_sheets(monkeypatch, tmp_path):
     cfg = _cfg(sheets=["x"])
     captured = {}
 
-    class FakeConnector:
-        def connect(self):
-            pass
-
-        def get_engine(self):
-            return None
-
     def fake_plan(files, config, sheet, sheets, all_sheets):
         captured.update(sheets=sheets, all_sheets=all_sheets)
         raise RuntimeError("stop")
@@ -128,3 +122,20 @@ def test_load_csv_to_db_uses_argument_over_config_sheets(monkeypatch, tmp_path):
     with pytest.raises(RuntimeError):
         core.load_csv_to_db(cfg, input_path=str(csv_file), all_sheets=True)
     assert captured == {"sheets": None, "all_sheets": True}
+
+
+def test_load_csv_to_db_cli_table_overrides_config_table(monkeypatch, tmp_path):
+    csv_file = tmp_path / "d.csv"
+    csv_file.write_text("a\n1\n")
+    cfg = _cfg(table="cfg_table")
+    captured = {}
+
+    def fake_plan(files, config, sheet, sheets, all_sheets):
+        captured["table"] = config["table"]
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(core, "get_connector", lambda c: FakeConnector())
+    monkeypatch.setattr(core, "build_load_plan", fake_plan)
+    with pytest.raises(RuntimeError):
+        core.load_csv_to_db(cfg, input_path=str(csv_file), table="cli_table")
+    assert captured == {"table": "cli_table"}

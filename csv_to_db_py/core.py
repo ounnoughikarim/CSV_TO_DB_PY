@@ -88,8 +88,11 @@ def build_load_plan(
     """
     multi = all_sheets or bool(sheets)
     single_file = len(files) == 1
-    if multi and config.get("table"):
-        logger.warning("'table' est ignoré en mode multi-feuilles")
+    if (multi or not single_file) and config.get("table"):
+        logger.warning(
+            "'table' est ignoré quand le run couvre plusieurs feuilles ou "
+            "plusieurs fichiers"
+        )
     sheet_tables = config.get("sheet_tables", {})
     plan = []
     for file_path in files:
@@ -138,9 +141,12 @@ def load_csv_to_db(
     sheet: str | int | None = None,
     sheets: list | None = None,
     all_sheets: bool = False,
+    table: str | None = None,
 ) -> None:
     if input_path is None:
         input_path = config["files_dir"]
+    if table:
+        config = {**config, "table": table}
     if sheet is None and sheets is None and not all_sheets:
         sheets = config.get("sheets")
         all_sheets = config.get("all_sheets", False)

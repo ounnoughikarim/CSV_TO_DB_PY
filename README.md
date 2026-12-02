@@ -134,6 +134,15 @@ With custom log level:
 uv run csv-to-db --config mainConfig.json --log-level info
 ```
 
+Override the target table name (takes precedence over the config `table` key):
+```bash
+uv run csv-to-db --config mainConfig.json --table ventes_2025
+```
+Like the config `table` key, `--table` only names the target for a
+single file / single sheet. It is ignored when the run covers several
+files (name comes from each filename) or several sheets (multi-sheet
+naming applies).
+
 Choose the XLSX sheet (overrides the config `sheet` key). `--sheet` takes a name, `--sheet-index` a 1-based index; both flags are mutually exclusive:
 ```bash
 uv run csv-to-db --config mainConfig.json --sheet Feuil1

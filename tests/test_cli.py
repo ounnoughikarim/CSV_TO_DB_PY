@@ -19,6 +19,7 @@ def test_parse_args_defaults():
     assert args.sheets is None
     assert args.sheet_indices is None
     assert args.all_sheets is False
+    assert args.table is None
 
 
 def test_parse_args_sheet_name_and_index():
@@ -36,6 +37,10 @@ def test_parse_args_multi_sheet_flags_repeatable():
 
 def test_parse_args_all_sheets_flag():
     assert parse_args(["--all-sheets"]).all_sheets is True
+
+
+def test_parse_args_table_flag():
+    assert parse_args(["--table", "ventes"]).table == "ventes"
 
 
 def test_parse_args_sheet_flags_are_exclusive():
