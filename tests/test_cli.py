@@ -1,6 +1,6 @@
 import pytest
 
-from csv_to_db_py.main import parse_args
+from csv_to_db_py.main import main, parse_args
 
 
 def test_parse_args_with_config_and_input():
@@ -55,3 +55,34 @@ def test_parse_args_sheet_flags_are_exclusive():
 def test_parse_args_invalid_log_level():
     with pytest.raises(SystemExit):
         parse_args(["--log-level", "nope"])
+
+
+def test_main_sheet_indices_feed_multi_sheet_mode(monkeypatch):
+    captured = {}
+
+    def fake_load_config(path):
+        return "cfg"
+
+    def fake_load_csv_to_db(cfg, input_path, sheet, sheets, all_sheets, table):
+        captured.update(
+            cfg=cfg,
+            input_path=input_path,
+            sheet=sheet,
+            sheets=sheets,
+            all_sheets=all_sheets,
+            table=table,
+        )
+
+    monkeypatch.setattr("csv_to_db_py.main.load_config", fake_load_config)
+    monkeypatch.setattr("csv_to_db_py.main.load_csv_to_db", fake_load_csv_to_db)
+
+    main(["x.xlsx", "--sheet-indices", "1", "--sheet-indices", "3"])
+
+    assert captured == {
+        "cfg": "cfg",
+        "input_path": "x.xlsx",
+        "sheet": None,
+        "sheets": [1, 3],
+        "all_sheets": False,
+        "table": None,
+    }

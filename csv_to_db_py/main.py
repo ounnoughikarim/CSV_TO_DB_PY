@@ -68,7 +68,9 @@ def main(argv=None) -> None:
     elif args.sheet_index is not None:
         sheet, sheets, all_sheets = args.sheet_index, None, False
     else:
-        sheet, sheets, all_sheets = None, args.sheets, args.all_sheets
+        sheet = None
+        sheets = args.sheets if args.sheets is not None else args.sheet_indices
+        all_sheets = args.all_sheets
     load_csv_to_db(
         cfg,
         args.input_path,
