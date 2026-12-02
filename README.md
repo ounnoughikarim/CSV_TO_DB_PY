@@ -100,6 +100,9 @@ Create `mainConfig.json` from the template:
 - `table`: Table name (optional - uses filename if not specified for single file)
 - `delimiter`: CSV delimiter character (e.g., ";", ",", "\t")
 - `sheet`: *(optional, XLSX only)* Sheet to read. A string is a sheet name (`"2"` reads the sheet named 2), a number is a 1-based index (`2` reads the second sheet, like Excel). Defaults to the first sheet. Applies to every XLSX file found; if a workbook has no such sheet, the run aborts with a `ValueError`.
+- `sheets`: *(optional, XLSX only)* List of sheets to import, as names (`["Feuil1", "Feuil2"]`), 1-based indices (`[1, 2]`) or a mix. Each sheet becomes its own table. Mutually exclusive with `sheet` and `all_sheets`.
+- `all_sheets`: *(optional, XLSX only)* Set to `true` to import every sheet of each workbook, one table per sheet. Mutually exclusive with `sheet` and `sheets`.
+- `sheet_tables`: *(optional, XLSX only)* Explicit mapping of sheet name → table name (e.g. `{"2024": "ventes_2024"}`). A sheet left out keeps its name normalized as table name (`Ventes 2024` → `ventes_2024`). Only used in multi-sheet mode.
 - `datetime_detection_threshold`: *(optional)* Threshold for automatic datetime detection
   - Range: `0.0` to `1.0` (0% to 100%)
   - Default: `1.0` (100%, strict - only perfect matches)
@@ -136,6 +139,29 @@ Choose the XLSX sheet (overrides the config `sheet` key). `--sheet` takes a name
 uv run csv-to-db --config mainConfig.json --sheet Feuil1
 uv run csv-to-db --config mainConfig.json --sheet-index 2
 ```
+
+Import several sheets at once, one table per sheet. `--sheets` and
+`--sheet-indices` are repeatable, or import the whole workbook with
+`--all-sheets`. All sheet flags are mutually exclusive:
+```bash
+uv run csv-to-db --config mainConfig.json --sheets 2024 --sheets 2025
+uv run csv-to-db --config mainConfig.json --sheet-indices 1 --sheet-indices 2
+uv run csv-to-db --config mainConfig.json --all-sheets
+```
+
+### Multi-sheet import
+
+Each selected sheet becomes its own table, named via the config
+`sheet_tables` mapping or, by default, the normalized sheet name
+(`Ventes 2024` → `ventes_2024`). The config `table` key is ignored in
+this mode (a warning is logged).
+
+If two loads of the same run would target the same table (e.g. two
+workbooks both containing a sheet `2024`), the run aborts with a
+`ValueError` before any table is touched, instead of silently
+truncating an earlier load. `sheet_tables` is keyed by sheet name only,
+so it cannot split two files sharing a sheet name: rename the sheets or
+run separate commands.
 
 ## Testing
 

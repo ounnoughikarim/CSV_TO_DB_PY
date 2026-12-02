@@ -1,4 +1,5 @@
 from collections import Counter
+import fastexcel
 import polars as pl
 import re
 from sqlalchemy import MetaData, Table
@@ -56,6 +57,11 @@ def normalize_column(name: str) -> str:
         name = f"{name}_{reserved_word[name]}"
 
     return name
+
+
+def list_sheet_names(file_path) -> list[str]:
+    """Sheet names of an xlsx workbook, in workbook order."""
+    return list(fastexcel.read_excel(file_path).sheet_names)
 
 
 def get_dataframe_cleaned_new(file_path, delimiter=None, sheet=None):

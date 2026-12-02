@@ -30,6 +30,27 @@ def parse_args(argv) -> argparse.Namespace:
         default=None,
         help="XLSX sheet 1-based index (overrides config 'sheet')",
     )
+    sheet_group.add_argument(
+        "--sheets",
+        action="append",
+        metavar="NAME",
+        default=None,
+        help="XLSX sheet to import, one table per sheet (repeatable)",
+    )
+    sheet_group.add_argument(
+        "--sheet-indices",
+        action="append",
+        type=int,
+        metavar="N",
+        default=None,
+        help="XLSX 1-based sheet index to import, one table per sheet (repeatable)",
+    )
+    sheet_group.add_argument(
+        "--all-sheets",
+        action="store_true",
+        default=False,
+        help="Import every XLSX sheet, one table per sheet",
+    )
     return parser.parse_args(argv)
 
 
@@ -37,8 +58,15 @@ def main(argv=None) -> None:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     set_logger(args.log_level)
     cfg = load_config(args.config)
-    sheet = args.sheet if args.sheet is not None else args.sheet_index
-    load_csv_to_db(cfg, args.input_path, sheet=sheet)
+    if args.sheet is not None:
+        sheet, sheets, all_sheets = args.sheet, None, False
+    elif args.sheet_index is not None:
+        sheet, sheets, all_sheets = args.sheet_index, None, False
+    else:
+        sheet, sheets, all_sheets = None, args.sheets, args.all_sheets
+    load_csv_to_db(
+        cfg, args.input_path, sheet=sheet, sheets=sheets, all_sheets=all_sheets
+    )
 
 
 if __name__ == "__main__":
