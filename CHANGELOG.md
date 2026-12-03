@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.3.0] - 2026-12-03
+
+### Bug fixes
+
+- forward --sheet-indices to multi-sheet mode
+
+- restore pyarrow dependency
+
+
+### Features
+
+- allow choosing the worksheet
+
+- import several sheets in one run
+
+- add --table to override the target table name
+
+
+# Changelog
+
+All notable changes to this project are documented in this file.
+
 ## [0.2.0] - 2026-11-12
 
 ### Bug fixes
